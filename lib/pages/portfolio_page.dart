@@ -802,7 +802,6 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
   Widget _buildEducationSection(BuildContext context) {
     final hPad = EditorialLayout.horizontalPadding(context);
-    final isMobile = EditorialLayout.isMobile(context);
 
     return Container(
       key: _educationKey,

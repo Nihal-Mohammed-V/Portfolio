@@ -4,47 +4,40 @@ import 'package:flutter_portfolio/core/theme/editorial_theme.dart';
 
 class _AppPreviewSpec {
   final String shortLabel;
-  final String appName;
-  final String subtitle;
-  final String badge;
+  /// Optional real screenshot asset path to display once provided.
+  final String? screenshotAsset;
 
   const _AppPreviewSpec({
     required this.shortLabel,
-    required this.appName,
-    required this.subtitle,
-    required this.badge,
+    this.screenshotAsset,
   });
 }
 
 const List<_AppPreviewSpec> _previews = [
-  _AppPreviewSpec(
-    shortLabel: 'Gold KYC',
-    appName: 'Gold Investment',
-    subtitle: 'Trading & Face Landmarker KYC',
-    badge: 'Live · Play & App Store',
-  ),
-  _AppPreviewSpec(
-    shortLabel: 'QR Print',
-    appName: 'Loyalty & QR Print',
-    subtitle: 'BT / USB / Wi-Fi Thermal Queue',
-    badge: 'Live · Play & App Store',
-  ),
-  _AppPreviewSpec(
-    shortLabel: 'Pump Ops',
-    appName: 'Petroleum Platform',
-    subtitle: 'Mobile · Tablet · Flutter Web',
-    badge: 'Live · SSE & WebSocket',
-  ),
-  _AppPreviewSpec(
-    shortLabel: 'Dekozy AR',
-    appName: 'Dekozy Store',
-    subtitle: 'AR Previews & Stripe Checkout',
-    badge: 'Personal · Web Admin',
-  ),
+  _AppPreviewSpec(shortLabel: 'Gold KYC'),
+  _AppPreviewSpec(shortLabel: 'QR Print'),
+  _AppPreviewSpec(shortLabel: 'Pump Ops'),
+  _AppPreviewSpec(shortLabel: 'Dekozy AR'),
 ];
 
-/// Interactive 3D smartphone showcase with drag-to-orbit camera, layered
-/// metallic bezel depth, ambient drift, and live Flutter app screen switchers.
+class _OrbitState {
+  final double yaw;
+  final double pitch;
+  final double floatY;
+
+  const _OrbitState({
+    required this.yaw,
+    required this.pitch,
+    required this.floatY,
+  });
+}
+
+/// Interactive pure-Flutter 3D smartphone centerpiece with drag-to-orbit camera,
+/// layered metallic bezel depth, ambient drift, and screen switchers.
+///
+/// Optimized with [RepaintBoundary] and [ValueNotifier] so 60fps orbit/drift
+/// updates only composite GPU transforms without rebuilding the screen contents.
+/// Automatically respects `MediaQuery.disableAnimationsOf` (reduced motion).
 class InteractivePhone3D extends StatefulWidget {
   const InteractivePhone3D({super.key});
 
@@ -55,27 +48,74 @@ class InteractivePhone3D extends StatefulWidget {
 class _InteractivePhone3DState extends State<InteractivePhone3D>
     with SingleTickerProviderStateMixin {
   late final AnimationController _idleController;
+  late final ValueNotifier<_OrbitState> _orbit;
 
-  // User-controlled orbit angles (radians)
   double _yaw = -0.34;
   double _pitch = 0.14;
   double _targetYaw = -0.34;
   double _targetPitch = 0.14;
   bool _isDragging = false;
+  bool _reducedMotion = false;
   int _activeIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    _orbit = ValueNotifier(
+      _OrbitState(yaw: _yaw, pitch: _pitch, floatY: 0.0),
+    );
     _idleController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 7),
-    )..repeat();
+    )..addListener(_tickOrbit);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations != _reducedMotion) {
+      _reducedMotion = disableAnimations;
+    }
+    if (_reducedMotion) {
+      if (_idleController.isAnimating) _idleController.stop();
+      _emitOrbit(floatY: 0.0);
+    } else if (!_idleController.isAnimating) {
+      _idleController.repeat();
+    }
+  }
+
+  void _tickOrbit() {
+    final t = _idleController.value * math.pi * 2;
+    final floatY = (_isDragging || _reducedMotion) ? 0.0 : math.sin(t) * 6.5;
+    final idleYaw = (_isDragging || _reducedMotion) ? 0.0 : math.sin(t * 0.5) * 0.075;
+    final idlePitch = (_isDragging || _reducedMotion) ? 0.0 : math.cos(t * 0.5) * 0.025;
+
+    if (!_isDragging) {
+      _yaw += (_targetYaw - _yaw) * 0.085;
+      _pitch += (_targetPitch - _pitch) * 0.085;
+    }
+
+    _emitOrbit(
+      yaw: _yaw + idleYaw,
+      pitch: _pitch + idlePitch,
+      floatY: floatY,
+    );
+  }
+
+  void _emitOrbit({double? yaw, double? pitch, double? floatY}) {
+    _orbit.value = _OrbitState(
+      yaw: yaw ?? _yaw,
+      pitch: pitch ?? _pitch,
+      floatY: floatY ?? 0.0,
+    );
   }
 
   @override
   void dispose() {
+    _idleController.removeListener(_tickOrbit);
     _idleController.dispose();
+    _orbit.dispose();
     super.dispose();
   }
 
@@ -84,39 +124,44 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    setState(() {
-      _targetYaw = (_targetYaw + details.delta.dx * 0.0085).clamp(-0.95, 0.95);
-      _targetPitch = (_targetPitch - details.delta.dy * 0.0065).clamp(-0.48, 0.48);
-      _yaw = _targetYaw;
-      _pitch = _targetPitch;
-    });
+    _targetYaw = (_targetYaw + details.delta.dx * 0.0085).clamp(-0.95, 0.95);
+    _targetPitch = (_targetPitch - details.delta.dy * 0.0065).clamp(-0.48, 0.48);
+    _yaw = _targetYaw;
+    _pitch = _targetPitch;
+    _emitOrbit();
   }
 
   void _onPanEnd(DragEndDetails _) {
-    setState(() {
-      _isDragging = false;
-      // Gently ease back toward a flattering hero angle while keeping feel
-      _targetYaw = (_targetYaw * 0.65).clamp(-0.65, 0.65);
-      _targetPitch = (_targetPitch * 0.65).clamp(-0.32, 0.32);
-    });
+    setState(() => _isDragging = false);
+    _targetYaw = (_targetYaw * 0.65).clamp(-0.65, 0.65);
+    _targetPitch = (_targetPitch * 0.65).clamp(-0.32, 0.32);
+    if (_reducedMotion) {
+      _yaw = _targetYaw;
+      _pitch = _targetPitch;
+      _emitOrbit();
+    }
   }
 
   void _resetAngle() {
-    setState(() {
-      _targetYaw = -0.34;
-      _targetPitch = 0.14;
-      _yaw = -0.34;
-      _pitch = 0.14;
-    });
+    _targetYaw = -0.34;
+    _targetPitch = 0.14;
+    _yaw = -0.34;
+    _pitch = 0.14;
+    _emitOrbit();
   }
 
   void _selectPreview(int index) {
+    if (index == _activeIndex) return;
     setState(() {
       _activeIndex = index;
-      // Subtle playful 3D nudge when switching screens
       _targetYaw = index.isEven ? -0.32 : 0.28;
       _targetPitch = index.isEven ? 0.12 : 0.10;
     });
+    if (_reducedMotion) {
+      _yaw = _targetYaw;
+      _pitch = _targetPitch;
+      _emitOrbit();
+    }
   }
 
   @override
@@ -125,10 +170,14 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
     final double phoneWidth = isMobile ? 236 : 268;
     final double phoneHeight = isMobile ? 484 : 548;
 
+    // Cache the screen body inside a RepaintBoundary so orbit/float doesn't repaint it.
+    final Widget cachedScreenBody = RepaintBoundary(
+      child: _buildScreenFace(phoneWidth, phoneHeight),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Interactive drag-to-orbit 3D stage
         GestureDetector(
           onPanStart: _onPanStart,
           onPanUpdate: _onPanUpdate,
@@ -138,22 +187,13 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
             cursor: _isDragging
                 ? SystemMouseCursors.grabbing
                 : SystemMouseCursors.grab,
-            child: AnimatedBuilder(
-              animation: _idleController,
-              builder: (context, _) {
-                final t = _idleController.value * math.pi * 2;
-                final floatY = _isDragging ? 0.0 : math.sin(t) * 7.0;
-                final idleYaw = _isDragging ? 0.0 : math.sin(t * 0.5) * 0.08;
-                final idlePitch = _isDragging ? 0.0 : math.cos(t * 0.5) * 0.03;
-
-                // Smooth lerp toward target when not dragging
-                if (!_isDragging) {
-                  _yaw += (_targetYaw - _yaw) * 0.08;
-                  _pitch += (_targetPitch - _pitch) * 0.08;
-                }
-
-                final effectiveYaw = _yaw + idleYaw;
-                final effectivePitch = _pitch + idlePitch;
+            child: ValueListenableBuilder<_OrbitState>(
+              valueListenable: _orbit,
+              child: cachedScreenBody,
+              builder: (context, orbit, screenChild) {
+                final effectiveYaw = orbit.yaw;
+                final effectivePitch = orbit.pitch;
+                final floatY = orbit.floatY;
 
                 return SizedBox(
                   width: phoneWidth + 110,
@@ -167,7 +207,8 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                         child: Transform.translate(
                           offset: Offset(effectiveYaw * 18, 0),
                           child: Container(
-                            width: phoneWidth * (0.86 - effectiveYaw.abs() * 0.14),
+                            width: phoneWidth *
+                                (0.86 - effectiveYaw.abs() * 0.14),
                             height: 26,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(100),
@@ -217,7 +258,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                           left: 0,
                           child: Transform.translate(
                             offset: Offset(-effectiveYaw * 16, floatY * 0.55),
-                            child: _FloatingBadge(
+                            child: const _FloatingBadge(
                               label: 'BLoC · DDD',
                               sub: '300+ APIs',
                             ),
@@ -251,6 +292,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                           height: phoneHeight,
                           yaw: effectiveYaw,
                           pitch: effectivePitch,
+                          screenChild: screenChild!,
                         ),
                       ),
                     ],
@@ -263,7 +305,6 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
 
         const SizedBox(height: 8),
 
-        // Subtle drag hint
         Text(
           'DRAG TO ORBIT  ·  DOUBLE-CLICK TO RESET',
           style: EditorialTheme.mono(
@@ -275,7 +316,6 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
 
         const SizedBox(height: 16),
 
-        // Live mockup switcher pills
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 8,
@@ -287,7 +327,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
               child: GestureDetector(
                 onTap: () => _selectPreview(i),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
+                  duration: Duration(milliseconds: _reducedMotion ? 0 : 220),
                   curve: Curves.easeOutCubic,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -338,10 +378,10 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
     required double height,
     required double yaw,
     required double pitch,
+    required Widget screenChild,
   }) {
-    // Stacked Z-depth slices simulate real machined aluminum frame thickness
-    const int slices = 6;
-    const double sliceStep = -2.4;
+    const int slices = 5;
+    const double sliceStep = -2.6;
 
     return SizedBox(
       width: width,
@@ -355,8 +395,8 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
               alignment: Alignment.center,
               transform: Matrix4.identity()
                 ..setTranslationRaw(
-                  -yaw * i * 2.2,
-                  pitch * i * 1.4,
+                  -yaw * i * 2.4,
+                  pitch * i * 1.5,
                   i * sliceStep,
                 ),
               child: Container(
@@ -379,7 +419,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
               ),
             ),
 
-          // Front glass face + display screen
+          // Front bezel + cached screen + dynamic specular reflection
           Container(
             width: width,
             height: height,
@@ -411,88 +451,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
               borderRadius: BorderRadius.circular(33),
               child: Stack(
                 children: [
-                  // Screen background
-                  Container(color: const Color(0xFFFAF9F6)),
-
-                  // Screen content
-                  Column(
-                    children: [
-                      // Status bar + dynamic island
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '9:41',
-                              style: EditorialTheme.mono(
-                                size: 10,
-                                weight: FontWeight.w600,
-                                color: EditorialColors.inkPrimary,
-                              ),
-                            ),
-                            Container(
-                              width: 68,
-                              height: 19,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF141413),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            const Row(
-                              children: [
-                                Icon(Icons.wifi_rounded,
-                                    size: 12, color: EditorialColors.inkPrimary),
-                                SizedBox(width: 4),
-                                Icon(Icons.battery_full_rounded,
-                                    size: 13, color: EditorialColors.inkPrimary),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Animated mockup app body
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 340),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0.06, 0.02),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: KeyedSubtree(
-                            key: ValueKey(_activeIndex),
-                            child: _buildMockupScreen(_activeIndex),
-                          ),
-                        ),
-                      ),
-
-                      // Home indicator bar
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8, top: 4),
-                        child: Container(
-                          width: 96,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: EditorialColors.inkPrimary
-                                .withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
+                  screenChild,
                   // Specular glass reflection reacting to 3D orbit angle
                   Positioned.fill(
                     child: IgnorePointer(
@@ -502,7 +461,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                             begin: Alignment(-0.8 + yaw * 0.8, -1.0),
                             end: Alignment(0.8 + yaw * 0.4, 0.9),
                             colors: [
-                              Colors.white.withValues(alpha: 0.22),
+                              Colors.white.withValues(alpha: 0.20),
                               Colors.white.withValues(alpha: 0.0),
                               Colors.white.withValues(alpha: 0.04),
                             ],
@@ -521,7 +480,103 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
     );
   }
 
-  Widget _buildMockupScreen(int index) {
+  Widget _buildScreenFace(double width, double height) {
+    final spec = _previews[_activeIndex];
+
+    return Container(
+      color: const Color(0xFFFAF9F6),
+      child: Column(
+        children: [
+          // Status bar + dynamic island
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '9:41',
+                  style: EditorialTheme.mono(
+                    size: 10,
+                    weight: FontWeight.w600,
+                    color: EditorialColors.inkPrimary,
+                  ),
+                ),
+                Container(
+                  width: 68,
+                  height: 19,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF141413),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.wifi_rounded,
+                      size: 12,
+                      color: EditorialColors.inkPrimary,
+                    ),
+                    SizedBox(width: 4),
+                    Icon(
+                      Icons.battery_full_rounded,
+                      size: 13,
+                      color: EditorialColors.inkPrimary,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: Duration(milliseconds: _reducedMotion ? 0 : 320),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0.05, 0.02),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: KeyedSubtree(
+                key: ValueKey(_activeIndex),
+                child: spec.screenshotAsset != null
+                    ? Image.asset(
+                        spec.screenshotAsset!,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      )
+                    : _buildSchematicPreview(_activeIndex),
+              ),
+            ),
+          ),
+
+          // Home indicator bar
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8, top: 4),
+            child: Container(
+              width: 96,
+              height: 4,
+              decoration: BoxDecoration(
+                color: EditorialColors.inkPrimary.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSchematicPreview(int index) {
     switch (index) {
       case 0:
         return const _GoldAppMockup();
@@ -597,8 +652,10 @@ class _GoldAppMockup extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Gold Vault',
-                  style: EditorialTheme.heading(size: 15, weight: FontWeight.w700)),
+              Text(
+                'Gold Vault',
+                style: EditorialTheme.heading(size: 15, weight: FontWeight.w700),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
@@ -656,7 +713,7 @@ class _GoldAppMockup extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _MockRowCard(
+          const _MockRowCard(
             icon: Icons.face_retouching_natural_rounded,
             title: 'Face Landmarker',
             sub: 'Native channel verified',
@@ -664,7 +721,7 @@ class _GoldAppMockup extends StatelessWidget {
             bg: EditorialColors.goldBg,
           ),
           const SizedBox(height: 8),
-          _MockRowCard(
+          const _MockRowCard(
             icon: Icons.savings_outlined,
             title: 'Monthly Gold Scheme',
             sub: 'Auto-saved · 11/12 paid',
@@ -707,11 +764,15 @@ class _QrPrintMockup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Loyalty & QR Print',
-              style: EditorialTheme.heading(size: 15, weight: FontWeight.w700)),
+          Text(
+            'Loyalty & QR Print',
+            style: EditorialTheme.heading(size: 15, weight: FontWeight.w700),
+          ),
           const SizedBox(height: 3),
-          Text('Thermal printer queue active',
-              style: EditorialTheme.body(size: 10.5, color: EditorialColors.inkMuted)),
+          Text(
+            'Thermal printer queue active',
+            style: EditorialTheme.body(size: 10.5, color: EditorialColors.inkMuted),
+          ),
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
@@ -759,7 +820,7 @@ class _QrPrintMockup extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _MockRowCard(
+          const _MockRowCard(
             icon: Icons.bluetooth_connected_rounded,
             title: 'Bluetooth · USB · Wi-Fi',
             sub: 'Custom platform channels',
@@ -767,7 +828,7 @@ class _QrPrintMockup extends StatelessWidget {
             bg: EditorialColors.accentSoft,
           ),
           const SizedBox(height: 8),
-          _MockRowCard(
+          const _MockRowCard(
             icon: Icons.layers_outlined,
             title: 'Floating Overlay Queue',
             sub: 'Zero race conditions',
@@ -813,8 +874,10 @@ class _PumpOpsMockup extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Station Ops',
-                  style: EditorialTheme.heading(size: 15, weight: FontWeight.w700)),
+              Text(
+                'Station Ops',
+                style: EditorialTheme.heading(size: 15, weight: FontWeight.w700),
+              ),
               Text(
                 'SSE LIVE',
                 style: EditorialTheme.mono(
@@ -826,23 +889,23 @@ class _PumpOpsMockup extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: const [
+          const Row(
+            children: [
               Expanded(child: _MiniStatTile(label: 'BAY 01', value: '1,420 L')),
               SizedBox(width: 8),
               Expanded(child: _MiniStatTile(label: 'BAY 02', value: '985 L')),
             ],
           ),
           const SizedBox(height: 8),
-          Row(
-            children: const [
+          const Row(
+            children: [
               Expanded(child: _MiniStatTile(label: 'SHIFT', value: 'Active')),
               SizedBox(width: 8),
               Expanded(child: _MiniStatTile(label: 'SYNC', value: '0.2s')),
             ],
           ),
           const SizedBox(height: 12),
-          _MockRowCard(
+          const _MockRowCard(
             icon: Icons.devices_rounded,
             title: 'Adaptive Multi-Device',
             sub: 'Mobile, tablet & Flutter Web',
@@ -850,7 +913,7 @@ class _PumpOpsMockup extends StatelessWidget {
             bg: EditorialColors.accentSoft,
           ),
           const SizedBox(height: 8),
-          _MockRowCard(
+          const _MockRowCard(
             icon: Icons.sync_rounded,
             title: 'DDD + BLoC Stream',
             sub: 'Real-time station telemetry',
@@ -892,8 +955,10 @@ class _DekozyArMockup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Dekozy.',
-              style: EditorialTheme.heading(size: 16, weight: FontWeight.w700)),
+          Text(
+            'Dekozy.',
+            style: EditorialTheme.heading(size: 16, weight: FontWeight.w700),
+          ),
           const SizedBox(height: 10),
           Container(
             width: double.infinity,
@@ -962,7 +1027,7 @@ class _DekozyArMockup extends StatelessWidget {
             style: EditorialTheme.body(size: 10.5, color: EditorialColors.inkMuted),
           ),
           const SizedBox(height: 12),
-          _MockRowCard(
+          const _MockRowCard(
             icon: Icons.credit_card_rounded,
             title: 'Stripe & Firebase',
             sub: 'Cloudinary + Web Admin Panel',
@@ -1112,7 +1177,7 @@ class _MiniSparklinePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
 
     final path = Path();
-    final points = [0.72, 0.64, 0.68, 0.45, 0.52, 0.34, 0.38, 0.22, 0.28, 0.16];
+    const points = [0.72, 0.64, 0.68, 0.45, 0.52, 0.34, 0.38, 0.22, 0.28, 0.16];
     for (int i = 0; i < points.length; i++) {
       final x = (size.width - 16) * (i / (points.length - 1)) + 8;
       final y = size.height * points[i];

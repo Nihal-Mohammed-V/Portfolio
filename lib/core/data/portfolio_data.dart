@@ -49,6 +49,8 @@ class PortfolioProject {
   final List<String> highlights;
   final List<String> tech;
   final String? platforms;
+  /// Optional real app screenshot asset path (populated once provided).
+  final String? screenshotAsset;
 
   const PortfolioProject({
     required this.index,
@@ -62,6 +64,7 @@ class PortfolioProject {
     required this.highlights,
     required this.tech,
     this.platforms,
+    this.screenshotAsset,
   });
 }
 
@@ -191,7 +194,7 @@ class PortfolioData {
       platforms: 'Android · iOS · Thermal Printers',
       summary:
           'Production loyalty workflows paired with reliable QR and receipt printing '
-          'across Bluetooth, USB, and Wi-Fi thermal printers.',
+          'across Bluetooth, USB, and Wi-Fi thermal printers. Store links withheld per client policy.',
       highlights: [
         'Extended an existing Flutter package with custom native platform channels for BT, USB, and Wi-Fi printing.',
         'Designed a serialized process queue for the native floating-bubble overlay to eliminate race conditions.',
@@ -209,7 +212,7 @@ class PortfolioData {
       platforms: 'Android · iOS',
       summary:
           'End-to-end gold trading and investment scheme screens backed by real-time '
-          'pricing and native biometric KYC face verification.',
+          'pricing and native biometric KYC face verification. Store links withheld per client policy.',
       highlights: [
         'Integrated Google Face Landmarker via native channels for accurate in-app KYC face verification.',
         'Built responsive trading and savings scheme workflows with clean state isolation.',
@@ -227,7 +230,7 @@ class PortfolioData {
       platforms: 'Mobile · Tablet · Flutter Web',
       summary:
           'Operational workflows tailored across mobile phones, tablets, and Flutter Web '
-          'with structured DDD architecture and real-time station updates.',
+          'with structured DDD architecture and real-time station updates. Store links withheld per client policy.',
       highlights: [
         'Designed adaptive layouts serving handheld mobile, counter tablet, and desktop web users from one codebase.',
         'Connected high-volume REST endpoints with live SSE / WebSocket event updates.',
@@ -236,24 +239,42 @@ class PortfolioData {
     ),
     PortfolioProject(
       index: '04',
-      title: 'B2B E-Commerce & Education Apps',
-      subtitle: 'Role-based commerce, courses, e-books & webinars',
+      title: 'B2B E-Commerce App',
+      subtitle: 'Role-based wholesale ordering & white-label builds',
       categoryLabel: 'Production',
       category: ProjectCategory.production,
-      statusLabel: 'Live · Both Stores',
+      statusLabel: 'Live · Play & App Store',
       isLiveStore: true,
       platforms: 'Android · iOS',
       summary:
-          'Production B2B commerce flows alongside learning apps supporting structured '
-          'courses, e-books, and webinars with protected media playback.',
+          'Production B2B commerce application supporting role-based catalogs, pricing, '
+          'and ordering workflows across white-label build flavors. Store links withheld per client policy.',
       highlights: [
-        'Implemented role-based user experiences with white-label build flavor readiness.',
-        'Delivered secure video and PDF playback optimized for low-end devices.',
+        'Implemented role-based user experiences across product browsing, cart, and order tracking.',
+        'Configured build flavors to ship multiple branded store apps from a unified UI codebase.',
       ],
-      tech: ['Flutter', 'Build Flavors', 'Secure Video/PDF', 'Crashlytics', 'CI/CD'],
+      tech: ['Flutter', 'Build Flavors', 'BLoC', 'REST API', 'CI/CD'],
     ),
     PortfolioProject(
       index: '05',
+      title: 'Education & Learning App',
+      subtitle: 'Courses, e-books & webinars with secure playback',
+      categoryLabel: 'Production',
+      category: ProjectCategory.production,
+      statusLabel: 'Live · Play & App Store',
+      isLiveStore: true,
+      platforms: 'Android · iOS',
+      summary:
+          'Learning platform delivering structured courses, digital e-books, and live '
+          'webinars with protected media playback. Store links withheld per client policy.',
+      highlights: [
+        'Implemented secure video and PDF playback tailored for smooth performance on low-end devices.',
+        'Upgraded legacy dependencies and improved release stability via Crashlytics monitoring.',
+      ],
+      tech: ['Flutter', 'Secure Video/PDF', 'Crashlytics', 'Firebase App Dist.'],
+    ),
+    PortfolioProject(
+      index: '06',
       title: 'Dekozy E-Commerce App',
       subtitle: 'AR-enabled shopping app with companion web admin panel',
       categoryLabel: 'Personal',
@@ -271,7 +292,7 @@ class PortfolioData {
       tech: ['Flutter', 'GetX', 'Firebase', 'Stripe', 'Cloudinary', 'AR'],
     ),
     PortfolioProject(
-      index: '06',
+      index: '07',
       title: 'Rental Management App',
       subtitle: 'Barcode scanning, stock tracking & rental workflows',
       categoryLabel: 'Freelance',

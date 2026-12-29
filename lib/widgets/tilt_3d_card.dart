@@ -1,7 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_portfolio/core/theme/editorial_theme.dart';
 
+class _TiltState {
+  final bool hovered;
+  final Offset normalized; // -1..1
+
+  const _TiltState({
+    this.hovered = false,
+    this.normalized = Offset.zero,
+  });
+
+  static const _TiltState idle = _TiltState();
+}
+
 /// Subtle 3D perspective tilt and dynamic surface sheen on pointer hover.
+///
+/// Uses a [ValueNotifier] + [RepaintBoundary] so pointer motion updates only
+/// the GPU transform/sheen layer without rebuilding [child].
 class Tilt3DCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -25,125 +40,126 @@ class Tilt3DCard extends StatefulWidget {
 }
 
 class _Tilt3DCardState extends State<Tilt3DCard> {
-  bool _hovered = false;
-  Offset _localNormalized = Offset.zero; // -1..1
+  final ValueNotifier<_TiltState> _tilt = ValueNotifier(_TiltState.idle);
 
-  void _onHover(PointerEvent event, Size size) {
-    if (size.width == 0 || size.height == 0) return;
-    final dx = ((event.localPosition.dx / size.width) - 0.5) * 2;
-    final dy = ((event.localPosition.dy / size.height) - 0.5) * 2;
-    setState(() {
-      _hovered = true;
-      _localNormalized = Offset(dx.clamp(-1.0, 1.0), dy.clamp(-1.0, 1.0));
-    });
+  @override
+  void dispose() {
+    _tilt.dispose();
+    super.dispose();
+  }
+
+  void _onHover(PointerEvent event) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || box.size.width == 0 || box.size.height == 0) return;
+
+    final dx = ((event.localPosition.dx / box.size.width) - 0.5) * 2;
+    final dy = ((event.localPosition.dy / box.size.height) - 0.5) * 2;
+    final next = Offset(dx.clamp(-1.0, 1.0), dy.clamp(-1.0, 1.0));
+
+    final current = _tilt.value;
+    if (!current.hovered || (next - current.normalized).distanceSquared > 0.0004) {
+      _tilt.value = _TiltState(hovered: true, normalized: next);
+    }
   }
 
   void _onExit(PointerEvent _) {
-    setState(() {
-      _hovered = false;
-      _localNormalized = Offset.zero;
-    });
+    if (_tilt.value.hovered) {
+      _tilt.value = _TiltState.idle;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final rotateY = _hovered ? _localNormalized.dx * widget.maxTilt : 0.0;
-    final rotateX = _hovered ? -_localNormalized.dy * widget.maxTilt : 0.0;
-    final lift = _hovered ? -4.0 : 0.0;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final cachedChild = RepaintBoundary(
+      child: Padding(
+        padding: widget.padding,
+        child: widget.child,
+      ),
+    );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return MouseRegion(
-          cursor: widget.onTap != null
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
-          onHover: (event) {
-            final box = context.findRenderObject() as RenderBox?;
-            if (box != null) {
-              _onHover(event, box.size);
-            }
-          },
-          onExit: _onExit,
-          child: GestureDetector(
-            onTap: widget.onTap,
-            child: TweenAnimationBuilder<double>(
-              duration: const Duration(milliseconds: 220),
+    return MouseRegion(
+      cursor: widget.onTap != null
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
+      onHover: _onHover,
+      onExit: _onExit,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: ValueListenableBuilder<_TiltState>(
+          valueListenable: _tilt,
+          child: cachedChild,
+          builder: (context, state, child) {
+            final hovered = state.hovered;
+            final norm = state.normalized;
+            final allowMotion = !reduceMotion;
+            final rotateY = (hovered && allowMotion) ? norm.dx * widget.maxTilt : 0.0;
+            final rotateX = (hovered && allowMotion) ? -norm.dy * widget.maxTilt : 0.0;
+            final lift = (hovered && allowMotion) ? -4.0 : 0.0;
+
+            final matrix = Matrix4.identity()
+              ..setEntry(3, 2, 0.0011)
+              ..setTranslationRaw(0.0, lift, 0.0)
+              ..rotateX(rotateX)
+              ..rotateY(rotateY);
+
+            return AnimatedContainer(
+              duration: Duration(milliseconds: allowMotion ? 190 : 0),
               curve: Curves.easeOutCubic,
-              tween: Tween(begin: 0, end: _hovered ? 1.0 : 0.0),
-              builder: (context, hoverProgress, _) {
-                final matrix = Matrix4.identity()
-                  ..setEntry(3, 2, 0.0011)
-                  ..setTranslationRaw(0.0, lift * hoverProgress, 0.0)
-                  ..rotateX(rotateX)
-                  ..rotateY(rotateY);
-
-                return Transform(
-                  alignment: Alignment.center,
-                  transform: matrix,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    decoration: BoxDecoration(
-                      color: widget.backgroundColor,
-                      borderRadius: widget.borderRadius,
-                      border: Border.all(
-                        color: _hovered
-                            ? EditorialColors.borderStrong
-                            : EditorialColors.border,
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: _hovered ? 0.075 : 0.032,
-                          ),
-                          blurRadius: _hovered ? 34 : 16,
-                          offset: Offset(
-                            _hovered ? -_localNormalized.dx * 8 : 0,
-                            _hovered ? 18 - _localNormalized.dy * 4 : 6,
-                          ),
-                          spreadRadius: _hovered ? -6 : -4,
-                        ),
-                      ],
+              transform: matrix,
+              transformAlignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: widget.backgroundColor,
+                borderRadius: widget.borderRadius,
+                border: Border.all(
+                  color: hovered
+                      ? EditorialColors.borderStrong
+                      : EditorialColors.border,
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: hovered ? 0.075 : 0.032,
                     ),
-                    child: ClipRRect(
-                      borderRadius: widget.borderRadius,
-                      child: Stack(
-                        children: [
-                          Padding(
-                            padding: widget.padding,
-                            child: widget.child,
-                          ),
-                          if (_hovered)
-                            Positioned.fill(
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: RadialGradient(
-                                      center: Alignment(
-                                        _localNormalized.dx,
-                                        _localNormalized.dy,
-                                      ),
-                                      radius: 0.95,
-                                      colors: [
-                                        Colors.white.withValues(alpha: 0.28),
-                                        Colors.white.withValues(alpha: 0.0),
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                    blurRadius: hovered ? 32 : 16,
+                    offset: Offset(
+                      (hovered && allowMotion) ? -norm.dx * 8 : 0,
+                      (hovered && allowMotion) ? 18 - norm.dy * 4 : 6,
+                    ),
+                    spreadRadius: hovered ? -6 : -4,
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: widget.borderRadius,
+                child: Stack(
+                  children: [
+                    child!,
+                    if (hovered && allowMotion)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: Alignment(norm.dx, norm.dy),
+                                radius: 0.95,
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.24),
+                                  Colors.white.withValues(alpha: 0.0),
+                                ],
                               ),
                             ),
-                        ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      },
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
