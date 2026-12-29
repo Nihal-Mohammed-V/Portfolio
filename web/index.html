@@ -1,22 +1,37 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <base href="/Portfolio/">
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Nihal Mohammed — Flutter Developer building production Android, iOS, tablet, and web apps in Dart. 6 shipped apps, 5 live on Google Play Store and Apple App Store.">
+  <meta name="keywords" content="Nihal Mohammed, Flutter Developer, Dart, Android, iOS, Flutter Web, BLoC, DDD, Mobile App Developer, Kerala, India">
+  <meta name="author" content="Nihal Mohammed">
+  <meta name="theme-color" content="#F7F6F2">
+
+  <meta property="og:title" content="Nihal Mohammed — Flutter Developer">
+  <meta property="og:description" content="Flutter Developer with 1.5 years of production experience across 6 shipped apps — 5 live on Google Play Store and Apple App Store.">
+  <meta property="og:type" content="website">
+
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="aurakart">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nihal Mohammed">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
-  <title>portfolio</title>
+  <title>Nihal Mohammed — Flutter Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
 
   <style>
-    body {
+    html, body {
       margin: 0;
-      background: #000515;
+      padding: 0;
+      background: #F7F6F2;
+      color: #141413;
+      -webkit-font-smoothing: antialiased;
     }
     #loader {
       position: fixed;
@@ -25,47 +40,65 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      background: #000515;
-      color: white;
-      font-family: Arial, sans-serif;
+      gap: 18px;
+      background: #F7F6F2;
+      color: #141413;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
       z-index: 9999;
+      transition: opacity 0.35s ease;
     }
-    .glow {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #242430 60%, #000515 100%);
-      animation: pulse 1.8s infinite ease-in-out;
-      filter: blur(1px);
+    .monogram {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #141413;
     }
-    @keyframes pulse {
-      0% { transform: scale(0.85); opacity: 0.7; }
-      50% { transform: scale(1.05); opacity: 1; }
-      100% { transform: scale(0.85); opacity: 0.7; }
+    .loader-track {
+      width: 120px;
+      height: 2px;
+      background: #E2DFD7;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
     }
-    .text {
-      font-size: 18px;
-      letter-spacing: 2px;
-      opacity: 0.9;
+    .loader-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 44%;
+      background: #141413;
+      border-radius: 2px;
+      animation: slide 1.15s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+    .loader-caption {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #6E6C66;
     }
   </style>
 </head>
 
 <body>
   <div id="loader">
-    <div class="glow"></div>
-    <div class="text">Loading...</div>
+    <div class="monogram">NM.</div>
+    <div class="loader-track"><div class="loader-bar"></div></div>
+    <div class="loader-caption">Flutter Portfolio</div>
   </div>
 
   <script src="flutter_bootstrap.js" async></script>
-  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 
   <script>
     window.addEventListener('flutter-first-frame', () => {
-      const loader = document.getElementById('loader')
-      if (loader) loader.remove()
-    })
+      const loader = document.getElementById('loader');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 350);
+      }
+    });
   </script>
 </body>
 </html>

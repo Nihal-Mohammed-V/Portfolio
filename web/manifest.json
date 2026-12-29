@@ -1,11 +1,11 @@
 {
-    "name": "flutter_portfolio",
-    "short_name": "flutter_portfolio",
+    "name": "Nihal Mohammed — Flutter Developer",
+    "short_name": "Nihal M.",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F6F2",
+    "theme_color": "#F7F6F2",
+    "description": "Portfolio of Nihal Mohammed, Flutter Developer building production Android, iOS, tablet, and web apps.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
