@@ -3,25 +3,34 @@ import 'package:flutter/material.dart';
 class EditorialColors {
   EditorialColors._();
 
-  static const Color canvas = Color(0xFFF7F6F2);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFEFEDE6);
-  static const Color surfaceElevated = Color(0xFFFCFBF8);
+  // Pure obsidian dark studio canvas
+  static const Color canvas = Color(0xFF0A0A0C);
+  static const Color surface = Color(0xFF131418);
+  static const Color surfaceGlass = Color(0x9916181F); // translucent frosted card
+  static const Color surfaceSubtle = Color(0xFF1B1D24);
+  static const Color surfaceElevated = Color(0xFF1F222B);
 
-  static const Color inkPrimary = Color(0xFF141413);
-  static const Color inkSecondary = Color(0xFF53524E);
-  static const Color inkMuted = Color(0xFF83817B);
+  // Calm & refined ink hierarchy (understated luxury, not harsh stark contrast)
+  static const Color inkPrimary = Color(0xFFEDF0F5);
+  static const Color inkSecondary = Color(0xFFA6AEBA);
+  static const Color inkMuted = Color(0xFF6F7785);
 
-  static const Color border = Color(0xFFE4E1D8);
-  static const Color borderStrong = Color(0xFFCECABE);
+  // Silver / chrome metallic hairline highlights
+  static const Color chrome = Color(0xFFC8CFD8);
+  static const Color border = Color(0x26C8CFD8); // ~15% silver hairline
+  static const Color borderStrong = Color(0x47DCE2EA); // ~28% brushed chrome
+  static const Color glassSheen = Color(0x14FFFFFF); // soft inner sheen
 
-  // Authoritative editorial accent (deep slate-cobalt, never neon or purple)
-  static const Color accent = Color(0xFF163A4B);
-  static const Color accentSoft = Color(0xFFE9F0F3);
-  static const Color statusLive = Color(0xFF1E6F4E);
-  static const Color statusLiveBg = Color(0xFFE7F3EE);
-  static const Color gold = Color(0xFF9A6F1E);
-  static const Color goldBg = Color(0xFFF7F1E3);
+  // Primary accent: Electric cyan / ice blue (sharp Flutter & tech vibe)
+  static const Color accent = Color(0xFF22D3EE);
+  static const Color accentDeep = Color(0xFF0EA5E9);
+  static const Color accentSoft = Color(0x1A22D3EE);
+
+  // Status / metallic companion tones (kept restrained & refined)
+  static const Color statusLive = Color(0xFF67E8F9);
+  static const Color statusLiveBg = Color(0x1822D3EE);
+  static const Color gold = Color(0xFFD8B467);
+  static const Color goldBg = Color(0x1CD8B467);
 }
 
 class EditorialLayout {
@@ -53,16 +62,16 @@ class EditorialLayout {
 class EditorialTheme {
   EditorialTheme._();
 
-  static ThemeData light() {
+  static ThemeData dark() {
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: Brightness.dark,
       scaffoldBackgroundColor: EditorialColors.canvas,
-      colorScheme: const ColorScheme.light(
+      colorScheme: const ColorScheme.dark(
         primary: EditorialColors.accent,
-        onPrimary: Colors.white,
-        secondary: EditorialColors.inkPrimary,
-        onSecondary: Colors.white,
+        onPrimary: Color(0xFF061318),
+        secondary: EditorialColors.chrome,
+        onSecondary: EditorialColors.canvas,
         surface: EditorialColors.surface,
         onSurface: EditorialColors.inkPrimary,
         outline: EditorialColors.border,
@@ -78,11 +87,14 @@ class EditorialTheme {
       dividerColor: EditorialColors.border,
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: EditorialColors.accent,
-        selectionColor: EditorialColors.accent.withValues(alpha: 0.16),
+        selectionColor: EditorialColors.accent.withValues(alpha: 0.24),
         selectionHandleColor: EditorialColors.accent,
       ),
     );
   }
+
+  /// Compatibility alias pointing to the active obsidian dark theme.
+  static ThemeData light() => dark();
 
   static TextStyle display({
     required double size,
@@ -92,7 +104,7 @@ class EditorialTheme {
     double letterSpacing = -0.035,
   }) {
     return TextStyle(
-      fontFamily: 'Plus Jakarta Sans',
+      fontFamily: 'Space Grotesk',
       fontFamilyFallback: const ['Inter', 'sans-serif'],
       fontSize: size,
       fontWeight: weight,
@@ -110,7 +122,7 @@ class EditorialTheme {
     double letterSpacing = -0.025,
   }) {
     return TextStyle(
-      fontFamily: 'Plus Jakarta Sans',
+      fontFamily: 'Space Grotesk',
       fontFamilyFallback: const ['Inter', 'sans-serif'],
       fontSize: size,
       fontWeight: weight,

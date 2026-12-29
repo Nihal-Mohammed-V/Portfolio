@@ -915,7 +915,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
       margin: const EdgeInsets.only(top: 72),
       padding: EdgeInsets.fromLTRB(hPad, 72, hPad, 40),
       decoration: const BoxDecoration(
-        color: EditorialColors.inkPrimary,
+        color: Color(0xFF060709),
+        border: Border(
+          top: BorderSide(color: EditorialColors.border),
+        ),
       ),
       child: Center(
         child: ConstrainedBox(
@@ -1188,7 +1191,7 @@ class _SkillTag extends StatelessWidget {
         color: EditorialColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: EditorialColors.border.withValues(alpha: 0.7),
+          color: EditorialColors.chrome.withValues(alpha: 0.22),
           width: 0.8,
         ),
       ),
@@ -1197,7 +1200,7 @@ class _SkillTag extends StatelessWidget {
         style: EditorialTheme.mono(
           size: 10.5,
           weight: FontWeight.w500,
-          color: EditorialColors.inkPrimary,
+          color: EditorialColors.chrome,
           letterSpacing: 0.01,
         ),
       ),
@@ -1227,12 +1230,12 @@ class _FilterChipPill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: selected
-                ? EditorialColors.inkPrimary
-                : EditorialColors.surface,
+                ? EditorialColors.accent
+                : EditorialColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color: selected
-                  ? EditorialColors.inkPrimary
+                  ? EditorialColors.accent
                   : EditorialColors.border,
             ),
           ),
@@ -1241,7 +1244,9 @@ class _FilterChipPill extends StatelessWidget {
             style: EditorialTheme.mono(
               size: 11,
               weight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? Colors.white : EditorialColors.inkSecondary,
+              color: selected
+                  ? const Color(0xFF061318)
+                  : EditorialColors.inkSecondary,
               letterSpacing: 0.03,
             ),
           ),
@@ -1280,7 +1285,7 @@ class _NavLinkState extends State<_NavLink> {
               size: 13.5,
               weight: _hovered ? FontWeight.w600 : FontWeight.w500,
               color: _hovered
-                  ? EditorialColors.inkPrimary
+                  ? EditorialColors.accent
                   : EditorialColors.inkSecondary,
               height: 1.0,
             ),
@@ -1340,9 +1345,11 @@ class _EditorialButtonState extends State<_EditorialButton> {
   @override
   Widget build(BuildContext context) {
     final bg = widget.isPrimary
-        ? (_hovered ? EditorialColors.accent : EditorialColors.inkPrimary)
-        : (_hovered ? EditorialColors.surfaceSubtle : EditorialColors.surface);
-    final fg = widget.isPrimary ? Colors.white : EditorialColors.inkPrimary;
+        ? (_hovered ? const Color(0xFF67E8F9) : EditorialColors.accent)
+        : (_hovered ? EditorialColors.surfaceElevated : EditorialColors.surfaceSubtle);
+    final fg = widget.isPrimary
+        ? const Color(0xFF061318)
+        : EditorialColors.inkPrimary;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -1362,7 +1369,20 @@ class _EditorialButtonState extends State<_EditorialButton> {
             borderRadius: BorderRadius.circular(10),
             border: widget.isPrimary
                 ? null
-                : Border.all(color: EditorialColors.borderStrong),
+                : Border.all(
+                    color: _hovered
+                        ? EditorialColors.borderStrong
+                        : EditorialColors.border,
+                  ),
+            boxShadow: widget.isPrimary && _hovered
+                ? [
+                    BoxShadow(
+                      color: EditorialColors.accent.withValues(alpha: 0.30),
+                      blurRadius: 18,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             mainAxisSize:
@@ -1373,7 +1393,7 @@ class _EditorialButtonState extends State<_EditorialButton> {
                 widget.label,
                 style: EditorialTheme.heading(
                   size: widget.compact ? 12.5 : 13.5,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                   color: fg,
                 ),
               ),
@@ -1451,9 +1471,11 @@ class _DarkFooterButtonState extends State<_DarkFooterButton> {
   @override
   Widget build(BuildContext context) {
     final bg = widget.filled
-        ? (_hovered ? const Color(0xFFEFEDE6) : Colors.white)
-        : (_hovered ? Colors.white12 : Colors.transparent);
-    final fg = widget.filled ? EditorialColors.inkPrimary : Colors.white;
+        ? (_hovered ? const Color(0xFF67E8F9) : EditorialColors.accent)
+        : (_hovered ? Colors.white10 : Colors.transparent);
+    final fg = widget.filled
+        ? const Color(0xFF061318)
+        : EditorialColors.inkPrimary;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -1469,7 +1491,7 @@ class _DarkFooterButtonState extends State<_DarkFooterButton> {
             borderRadius: BorderRadius.circular(10),
             border: widget.filled
                 ? null
-                : Border.all(color: Colors.white24),
+                : Border.all(color: EditorialColors.borderStrong),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1480,7 +1502,7 @@ class _DarkFooterButtonState extends State<_DarkFooterButton> {
                 widget.label,
                 style: EditorialTheme.heading(
                   size: 13.5,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                   color: fg,
                 ),
               ),

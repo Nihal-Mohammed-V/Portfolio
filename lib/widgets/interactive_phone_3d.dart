@@ -196,12 +196,29 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                 final floatY = orbit.floatY;
 
                 return SizedBox(
-                  width: phoneWidth + 110,
+                  width: isMobile ? phoneWidth + 80 : phoneWidth + 220,
                   height: phoneHeight + 64,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Grounded ambient studio pedestal shadow
+                      // Soft studio radial glow behind device (understated, calm)
+                      Container(
+                        width: phoneWidth + 140,
+                        height: phoneWidth + 140,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              EditorialColors.accent.withValues(alpha: 0.11),
+                              EditorialColors.accentDeep.withValues(alpha: 0.04),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.0, 0.45, 1.0],
+                          ),
+                        ),
+                      ),
+
+                      // Grounded ambient studio shadow
                       Positioned(
                         bottom: 10,
                         child: Transform.translate(
@@ -209,20 +226,20 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                           child: Container(
                             width: phoneWidth *
                                 (0.86 - effectiveYaw.abs() * 0.14),
-                            height: 26,
+                            height: 24,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(100),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.14),
+                                  color: Colors.black.withValues(alpha: 0.65),
                                   blurRadius: 34,
-                                  spreadRadius: 2,
+                                  spreadRadius: 4,
                                 ),
                                 BoxShadow(
                                   color: EditorialColors.accent
-                                      .withValues(alpha: 0.09),
+                                      .withValues(alpha: 0.14),
                                   blurRadius: 56,
-                                  spreadRadius: 4,
+                                  spreadRadius: 2,
                                 ),
                               ],
                             ),
@@ -230,7 +247,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                         ),
                       ),
 
-                      // Subtle architectural halo ring behind device
+                      // Subtle brushed chrome halo ring behind device
                       Transform(
                         alignment: Alignment.center,
                         transform: Matrix4.identity()
@@ -238,48 +255,20 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                           ..rotateX(effectivePitch * 0.45)
                           ..rotateY(effectiveYaw * 0.45),
                         child: Container(
-                          width: phoneWidth + 72,
-                          height: phoneWidth + 72,
+                          width: phoneWidth + 78,
+                          height: phoneWidth + 78,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: EditorialColors.borderStrong
-                                  .withValues(alpha: 0.55),
+                              color: EditorialColors.chrome
+                                  .withValues(alpha: 0.16),
                               width: 1,
                             ),
                           ),
                         ),
                       ),
 
-                      // Floating metadata chip (top-left, parallax layer)
-                      if (!isMobile)
-                        Positioned(
-                          top: 66,
-                          left: 0,
-                          child: Transform.translate(
-                            offset: Offset(-effectiveYaw * 16, floatY * 0.55),
-                            child: const _FloatingBadge(
-                              label: 'BLoC · DDD',
-                              sub: '300+ APIs',
-                            ),
-                          ),
-                        ),
-
-                      // Floating metadata chip (bottom-right, parallax layer)
-                      if (!isMobile)
-                        Positioned(
-                          bottom: 84,
-                          right: 0,
-                          child: Transform.translate(
-                            offset: Offset(-effectiveYaw * 14, -floatY * 0.45),
-                            child: const _FloatingBadge(
-                              label: '5 Apps Live',
-                              sub: 'Play & App Store',
-                            ),
-                          ),
-                        ),
-
-                      // The 3D layered smartphone body
+                      // The 3D brushed silver smartphone body
                       Transform(
                         alignment: Alignment.center,
                         transform: Matrix4.identity()
@@ -295,6 +284,34 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                           screenChild: screenChild!,
                         ),
                       ),
+
+                      // Floating metadata chip (top-left, in front with zero occlusion)
+                      if (!isMobile)
+                        Positioned(
+                          top: 76,
+                          left: 0,
+                          child: Transform.translate(
+                            offset: Offset(-effectiveYaw * 12, floatY * 0.55),
+                            child: const _FloatingBadge(
+                              label: 'BLoC · DDD',
+                              sub: '300+ APIs',
+                            ),
+                          ),
+                        ),
+
+                      // Floating metadata chip (bottom-right, in front with zero occlusion)
+                      if (!isMobile)
+                        Positioned(
+                          bottom: 92,
+                          right: 0,
+                          child: Transform.translate(
+                            offset: Offset(-effectiveYaw * 10, -floatY * 0.45),
+                            child: const _FloatingBadge(
+                              label: '5 Apps Live',
+                              sub: 'Play & App Store',
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 );
@@ -335,19 +352,20 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                   ),
                   decoration: BoxDecoration(
                     color: selected
-                        ? EditorialColors.inkPrimary
-                        : EditorialColors.surface,
+                        ? EditorialColors.accent
+                        : EditorialColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
                       color: selected
-                          ? EditorialColors.inkPrimary
+                          ? EditorialColors.accent
                           : EditorialColors.border,
                     ),
                     boxShadow: selected
                         ? [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
-                              blurRadius: 12,
+                              color: EditorialColors.accent
+                                  .withValues(alpha: 0.28),
+                              blurRadius: 16,
                               offset: const Offset(0, 4),
                             ),
                           ]
@@ -359,7 +377,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                       size: 11,
                       weight: selected ? FontWeight.w600 : FontWeight.w500,
                       color: selected
-                          ? Colors.white
+                          ? const Color(0xFF061318)
                           : EditorialColors.inkSecondary,
                       letterSpacing: 0.04,
                     ),
@@ -407,19 +425,20 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
+                    // Brushed Silver / Starlight Aluminum depth slices
                     colors: i == slices
-                        ? const [Color(0xFF232528), Color(0xFF141517)]
-                        : const [Color(0xFF42454A), Color(0xFF26282C)],
+                        ? const [Color(0xFFB4BCC6), Color(0xFF7D8590)]
+                        : const [Color(0xFFD8DEE6), Color(0xFFA7B0BA)],
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: Colors.white.withValues(alpha: 0.25),
                     width: 0.8,
                   ),
                 ),
               ),
             ),
 
-          // Front bezel + cached screen + dynamic specular reflection
+          // Front brushed silver bezel + cached obsidian screen + glass reflection
           Container(
             width: width,
             height: height,
@@ -430,20 +449,26 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF2D2F33),
-                  Color(0xFF141517),
-                  Color(0xFF222428),
+                  Color(0xFFE8ECF0),
+                  Color(0xFFB8C0CA),
+                  Color(0xFFCFD6DE),
+                  Color(0xFF9EA7B2),
                 ],
               ),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
-                width: 1.1,
+                color: Colors.white.withValues(alpha: 0.65),
+                width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 32,
+                  color: Colors.black.withValues(alpha: 0.55),
+                  blurRadius: 36,
                   offset: Offset(-yaw * 22, 22),
+                ),
+                BoxShadow(
+                  color: EditorialColors.chrome.withValues(alpha: 0.14),
+                  blurRadius: 18,
+                  spreadRadius: -4,
                 ),
               ],
             ),
@@ -461,9 +486,9 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                             begin: Alignment(-0.8 + yaw * 0.8, -1.0),
                             end: Alignment(0.8 + yaw * 0.4, 0.9),
                             colors: [
-                              Colors.white.withValues(alpha: 0.20),
+                              Colors.white.withValues(alpha: 0.14),
                               Colors.white.withValues(alpha: 0.0),
-                              Colors.white.withValues(alpha: 0.04),
+                              Colors.white.withValues(alpha: 0.03),
                             ],
                             stops: const [0.0, 0.36, 1.0],
                           ),
@@ -484,7 +509,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
     final spec = _previews[_activeIndex];
 
     return Container(
-      color: const Color(0xFFFAF9F6),
+      color: const Color(0xFF0E1014),
       child: Column(
         children: [
           // Status bar + dynamic island
@@ -505,8 +530,12 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                   width: 68,
                   height: 19,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141413),
+                    color: const Color(0xFF050608),
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      width: 0.6,
+                    ),
                   ),
                 ),
                 const Row(
@@ -566,7 +595,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
               width: 96,
               height: 4,
               decoration: BoxDecoration(
-                color: EditorialColors.inkPrimary.withValues(alpha: 0.2),
+                color: EditorialColors.chrome.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -599,15 +628,15 @@ class _FloatingBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
       decoration: BoxDecoration(
-        color: EditorialColors.surface,
+        color: const Color(0xD914161D),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: EditorialColors.border),
+        border: Border.all(color: EditorialColors.borderStrong),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 18,
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
@@ -629,7 +658,7 @@ class _FloatingBadge extends StatelessWidget {
             sub,
             style: EditorialTheme.mono(
               size: 9.5,
-              color: EditorialColors.inkMuted,
+              color: EditorialColors.accent,
               letterSpacing: 0.04,
             ),
           ),
@@ -652,15 +681,23 @@ class _GoldAppMockup extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Gold Vault',
-                style: EditorialTheme.heading(size: 15, weight: FontWeight.w700),
+              Flexible(
+                child: Text(
+                  'Gold Vault',
+                  overflow: TextOverflow.ellipsis,
+                  style: EditorialTheme.heading(size: 15, weight: FontWeight.w700),
+                ),
               ),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
                   color: EditorialColors.statusLiveBg,
                   borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: EditorialColors.accent.withValues(alpha: 0.25),
+                    width: 0.7,
+                  ),
                 ),
                 child: Text(
                   'KYC OK',
@@ -678,8 +715,13 @@ class _GoldAppMockup extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: EditorialColors.inkPrimary,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF1A1E27), Color(0xFF111319)],
+              ),
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: EditorialColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -688,7 +730,7 @@ class _GoldAppMockup extends StatelessWidget {
                   '24K LIVE RATE / GM',
                   style: EditorialTheme.mono(
                     size: 9,
-                    color: Colors.white60,
+                    color: EditorialColors.inkMuted,
                     letterSpacing: 0.08,
                   ),
                 ),
@@ -697,14 +739,15 @@ class _GoldAppMockup extends StatelessWidget {
                   '₹8,940.00',
                   style: EditorialTheme.display(
                     size: 24,
-                    color: Colors.white,
+                    color: EditorialColors.inkPrimary,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  height: 36,
+                  width: double.infinity,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: Colors.white.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const CustomPaint(painter: _MiniSparklinePainter()),
@@ -733,7 +776,7 @@ class _GoldAppMockup extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(
-              color: EditorialColors.gold,
+              color: EditorialColors.accent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(
@@ -741,8 +784,8 @@ class _GoldAppMockup extends StatelessWidget {
                 'Buy 24K Gold',
                 style: EditorialTheme.heading(
                   size: 12,
-                  weight: FontWeight.w600,
-                  color: Colors.white,
+                  weight: FontWeight.w700,
+                  color: const Color(0xFF061318),
                 ),
               ),
             ),
@@ -778,7 +821,7 @@ class _QrPrintMockup extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: EditorialColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: EditorialColors.border),
             ),
@@ -789,14 +832,13 @@ class _QrPrintMockup extends StatelessWidget {
                   height: 96,
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: EditorialColors.canvas,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: EditorialColors.border),
                   ),
                   child: const Icon(
                     Icons.qr_code_2_rounded,
                     size: 76,
-                    color: EditorialColors.inkPrimary,
+                    color: Color(0xFF0A0A0C),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -832,15 +874,15 @@ class _QrPrintMockup extends StatelessWidget {
             icon: Icons.layers_outlined,
             title: 'Floating Overlay Queue',
             sub: 'Zero race conditions',
-            accent: EditorialColors.statusLive,
-            bg: EditorialColors.statusLiveBg,
+            accent: EditorialColors.chrome,
+            bg: EditorialColors.surfaceSubtle,
           ),
           const Spacer(),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(
-              color: EditorialColors.inkPrimary,
+              color: EditorialColors.accent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(
@@ -848,8 +890,8 @@ class _QrPrintMockup extends StatelessWidget {
                 'Print Thermal Receipt',
                 style: EditorialTheme.heading(
                   size: 12,
-                  weight: FontWeight.w600,
-                  color: Colors.white,
+                  weight: FontWeight.w700,
+                  color: const Color(0xFF061318),
                 ),
               ),
             ),
@@ -917,8 +959,8 @@ class _PumpOpsMockup extends StatelessWidget {
             icon: Icons.sync_rounded,
             title: 'DDD + BLoC Stream',
             sub: 'Real-time station telemetry',
-            accent: EditorialColors.statusLive,
-            bg: EditorialColors.statusLiveBg,
+            accent: EditorialColors.chrome,
+            bg: EditorialColors.surfaceSubtle,
           ),
           const Spacer(),
           Container(
@@ -927,6 +969,7 @@ class _PumpOpsMockup extends StatelessWidget {
             decoration: BoxDecoration(
               color: EditorialColors.surfaceSubtle,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: EditorialColors.border),
             ),
             child: Center(
               child: Text(
@@ -964,7 +1007,7 @@ class _DekozyArMockup extends StatelessWidget {
             width: double.infinity,
             height: 142,
             decoration: BoxDecoration(
-              color: EditorialColors.surfaceSubtle,
+              color: EditorialColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: EditorialColors.border),
             ),
@@ -974,7 +1017,7 @@ class _DekozyArMockup extends StatelessWidget {
                   child: Icon(
                     Icons.chair_outlined,
                     size: 62,
-                    color: EditorialColors.inkPrimary,
+                    color: EditorialColors.chrome,
                   ),
                 ),
                 Positioned(
@@ -986,16 +1029,18 @@ class _DekozyArMockup extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: EditorialColors.surface,
+                      color: EditorialColors.accentSoft,
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: EditorialColors.border),
+                      border: Border.all(
+                        color: EditorialColors.accent.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Text(
                       'AR VIEW',
                       style: EditorialTheme.mono(
                         size: 8.5,
                         weight: FontWeight.w600,
-                        color: EditorialColors.inkPrimary,
+                        color: EditorialColors.accent,
                       ),
                     ),
                   ),
@@ -1016,7 +1061,7 @@ class _DekozyArMockup extends StatelessWidget {
                 style: EditorialTheme.mono(
                   size: 12,
                   weight: FontWeight.w600,
-                  color: EditorialColors.inkPrimary,
+                  color: EditorialColors.accent,
                 ),
               ),
             ],
@@ -1039,7 +1084,7 @@ class _DekozyArMockup extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(
-              color: EditorialColors.inkPrimary,
+              color: EditorialColors.accent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(
@@ -1047,8 +1092,8 @@ class _DekozyArMockup extends StatelessWidget {
                 'Preview in Room (AR)',
                 style: EditorialTheme.heading(
                   size: 12,
-                  weight: FontWeight.w600,
-                  color: Colors.white,
+                  weight: FontWeight.w700,
+                  color: const Color(0xFF061318),
                 ),
               ),
             ),
@@ -1080,7 +1125,7 @@ class _MockRowCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: EditorialColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: EditorialColors.border),
       ),
@@ -1139,7 +1184,7 @@ class _MiniStatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: EditorialColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: EditorialColors.border),
       ),
@@ -1170,14 +1215,14 @@ class _MiniSparklinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFD6B260)
+      ..color = EditorialColors.accent
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final path = Path();
-    const points = [0.72, 0.64, 0.68, 0.45, 0.52, 0.34, 0.38, 0.22, 0.28, 0.16];
+    const points = [0.76, 0.66, 0.70, 0.48, 0.54, 0.36, 0.40, 0.24, 0.29, 0.18];
     for (int i = 0; i < points.length; i++) {
       final x = (size.width - 16) * (i / (points.length - 1)) + 8;
       final y = size.height * points[i];

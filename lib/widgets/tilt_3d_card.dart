@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_portfolio/core/theme/editorial_theme.dart';
 
@@ -13,7 +14,7 @@ class _TiltState {
   static const _TiltState idle = _TiltState();
 }
 
-/// Subtle 3D perspective tilt and dynamic surface sheen on pointer hover.
+/// Frosted glass card with subtle 3D perspective tilt and soft inner sheen.
 ///
 /// Uses a [ValueNotifier] + [RepaintBoundary] so pointer motion updates only
 /// the GPU transform/sheen layer without rebuilding [child].
@@ -30,7 +31,7 @@ class Tilt3DCard extends StatefulWidget {
     required this.child,
     this.padding = const EdgeInsets.all(24),
     this.borderRadius = const BorderRadius.all(Radius.circular(18)),
-    this.backgroundColor = EditorialColors.surface,
+    this.backgroundColor = EditorialColors.surfaceGlass,
     this.maxTilt = 0.065,
     this.onTap,
   });
@@ -109,23 +110,16 @@ class _Tilt3DCardState extends State<Tilt3DCard> {
               transform: matrix,
               transformAlignment: Alignment.center,
               decoration: BoxDecoration(
-                color: widget.backgroundColor,
                 borderRadius: widget.borderRadius,
-                border: Border.all(
-                  color: hovered
-                      ? EditorialColors.borderStrong
-                      : EditorialColors.border,
-                  width: 1,
-                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(
-                      alpha: hovered ? 0.075 : 0.032,
+                      alpha: hovered ? 0.45 : 0.28,
                     ),
-                    blurRadius: hovered ? 32 : 16,
+                    blurRadius: hovered ? 36 : 20,
                     offset: Offset(
                       (hovered && allowMotion) ? -norm.dx * 8 : 0,
-                      (hovered && allowMotion) ? 18 - norm.dy * 4 : 6,
+                      (hovered && allowMotion) ? 18 - norm.dy * 4 : 8,
                     ),
                     spreadRadius: hovered ? -6 : -4,
                   ),
@@ -133,27 +127,74 @@ class _Tilt3DCardState extends State<Tilt3DCard> {
               ),
               child: ClipRRect(
                 borderRadius: widget.borderRadius,
-                child: Stack(
-                  children: [
-                    child!,
-                    if (hovered && allowMotion)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: RadialGradient(
-                                center: Alignment(norm.dx, norm.dy),
-                                radius: 0.95,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.24),
-                                  Colors.white.withValues(alpha: 0.0),
-                                ],
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: widget.backgroundColor,
+                      borderRadius: widget.borderRadius,
+                      border: Border.all(
+                        color: hovered
+                            ? EditorialColors.borderStrong
+                            : EditorialColors.border,
+                        width: 1,
+                      ),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: hovered ? 0.075 : 0.045),
+                          Colors.white.withValues(alpha: 0.012),
+                        ],
+                      ),
+                    ),
+                    child: Stack(
+                      children: [
+                        child!,
+                        // Subtle top silver specular edge inside frosted glass
+                        Positioned(
+                          top: 0,
+                          left: 16,
+                          right: 16,
+                          height: 1,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Colors.transparent,
+                                    EditorialColors.chrome
+                                        .withValues(alpha: hovered ? 0.42 : 0.22),
+                                    Colors.transparent,
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                        if (hovered && allowMotion)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: RadialGradient(
+                                    center: Alignment(norm.dx, norm.dy),
+                                    radius: 0.95,
+                                    colors: [
+                                      EditorialColors.accent
+                                          .withValues(alpha: 0.09),
+                                      Colors.white.withValues(alpha: 0.04),
+                                      Colors.transparent,
+                                    ],
+                                    stops: const [0.0, 0.35, 1.0],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             );

@@ -15,7 +15,7 @@ class NihalPortfolioApp extends StatelessWidget {
     return MaterialApp(
       title: 'Nihal Mohammed — Flutter Developer',
       debugShowCheckedModeBanner: false,
-      theme: EditorialTheme.light(),
+      theme: EditorialTheme.dark(),
       home: const PortfolioPage(),
     );
   }
