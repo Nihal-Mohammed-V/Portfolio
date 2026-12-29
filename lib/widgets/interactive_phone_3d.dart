@@ -243,7 +243,7 @@ class _InteractivePhone3DState extends State<InteractivePhone3D>
                         alignment: Alignment.center,
                         transform: Matrix4.identity()
                           ..setEntry(3, 2, 0.00125)
-                          ..translateByDouble(0.0, floatY - 6, 0.0, 1.0)
+                          ..setTranslationRaw(0.0, floatY - 6, 0.0)
                           ..rotateX(effectivePitch)
                           ..rotateY(effectiveYaw),
                         child: _buildLayeredPhone(
