@@ -73,6 +73,14 @@
       0% { transform: translateX(-100%); }
       100% { transform: translateX(260%); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .loader-bar {
+        animation: none;
+        width: 100%;
+        transform: none;
+        opacity: 0.45;
+      }
+    }
     .loader-caption {
       font-size: 11px;
       letter-spacing: 0.16em;
