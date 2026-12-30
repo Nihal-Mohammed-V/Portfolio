@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_portfolio/core/data/portfolio_data.dart';
 import 'package:flutter_portfolio/core/theme/editorial_theme.dart';
 import 'package:flutter_portfolio/core/utils/resume_downloader.dart';
+import 'package:flutter_portfolio/widgets/falling_name_3d.dart';
 import 'package:flutter_portfolio/widgets/fluid_text/fluid_text.dart';
 import 'package:flutter_portfolio/widgets/interactive_phone_3d.dart';
+import 'package:flutter_portfolio/widgets/scroll_reveal.dart';
 import 'package:flutter_portfolio/widgets/section_header.dart';
 import 'package:flutter_portfolio/widgets/tilt_3d_card.dart';
 
@@ -295,8 +297,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
           ),
         ),
         const SizedBox(height: 20),
-        Text(
-          PortfolioData.name,
+        FallingName3D(
+          text: PortfolioData.name,
           style: EditorialTheme.display(
             size: isDesktop ? 64 : (isMobile ? 42 : 52),
             height: 1.02,
@@ -443,21 +445,33 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 ? Wrap(
                     spacing: 24,
                     runSpacing: 22,
-                    children: PortfolioData.metrics
-                        .map((m) => SizedBox(
-                              width: (MediaQuery.sizeOf(context).width -
-                                      hPad * 2 -
-                                      44) /
-                                  2,
-                              child: _MetricBlock(metric: m),
-                            ))
-                        .toList(),
+                    children: List.generate(
+                      PortfolioData.metrics.length,
+                      (i) => SizedBox(
+                        width: (MediaQuery.sizeOf(context).width -
+                                hPad * 2 -
+                                44) /
+                            2,
+                        child: StaggeredReveal(
+                          index: i,
+                          offsetY: 14,
+                          child: _MetricBlock(metric: PortfolioData.metrics[i]),
+                        ),
+                      ),
+                    ),
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: PortfolioData.metrics
-                        .map((m) => Expanded(child: _MetricBlock(metric: m)))
-                        .toList(),
+                    children: List.generate(
+                      PortfolioData.metrics.length,
+                      (i) => Expanded(
+                        child: StaggeredReveal(
+                          index: i,
+                          offsetY: 14,
+                          child: _MetricBlock(metric: PortfolioData.metrics[i]),
+                        ),
+                      ),
+                    ),
                   ),
           ),
         ),
@@ -718,14 +732,22 @@ class _PortfolioPageState extends State<PortfolioPage> {
                   return Wrap(
                     spacing: spacing,
                     runSpacing: spacing,
-                    children: projects
-                        .map(
-                          (project) => SizedBox(
-                            width: cardWidth,
+                    children: List.generate(
+                      projects.length,
+                      (i) {
+                        final project = projects[i];
+                        return SizedBox(
+                          width: cardWidth,
+                          child: StaggeredReveal(
+                            key: ValueKey('${_selectedCategory.name}-${project.index}'),
+                            index: i,
+                            baseDelay: const Duration(milliseconds: 50),
+                            offsetY: 16,
                             child: _ProjectCard(project: project),
                           ),
-                        )
-                        .toList(),
+                        );
+                      },
+                    ),
                   );
                 },
               ),
@@ -770,10 +792,16 @@ class _PortfolioPageState extends State<PortfolioPage> {
                   return Wrap(
                     spacing: spacing,
                     runSpacing: spacing,
-                    children: PortfolioData.skillGroups
-                        .map(
-                          (group) => SizedBox(
-                            width: cardWidth,
+                    children: List.generate(
+                      PortfolioData.skillGroups.length,
+                      (i) {
+                        final group = PortfolioData.skillGroups[i];
+                        return SizedBox(
+                          width: cardWidth,
+                          child: StaggeredReveal(
+                            index: i,
+                            baseDelay: const Duration(milliseconds: 45),
+                            offsetY: 14,
                             child: Tilt3DCard(
                               maxTilt: 0.055,
                               padding: const EdgeInsets.all(22),
@@ -807,8 +835,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
                               ),
                             ),
                           ),
-                        )
-                        .toList(),
+                        );
+                      },
+                    ),
                   );
                 },
               ),

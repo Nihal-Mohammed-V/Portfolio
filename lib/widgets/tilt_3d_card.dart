@@ -98,11 +98,20 @@ class _Tilt3DCardState extends State<Tilt3DCard> {
             final rotateX = (hovered && allowMotion) ? -norm.dy * widget.maxTilt : 0.0;
             final lift = (hovered && allowMotion) ? -4.0 : 0.0;
 
+            final scale = (hovered && allowMotion) ? 1.012 : 1.0;
+
             final matrix = Matrix4.identity()
               ..setEntry(3, 2, 0.0011)
-              ..setTranslationRaw(0.0, lift, 0.0)
+              ..setTranslationRaw(
+                (hovered && allowMotion) ? norm.dx * 2.5 : 0.0,
+                lift,
+                0.0,
+              )
               ..rotateX(rotateX)
               ..rotateY(rotateY);
+            if (scale != 1.0) {
+              matrix.multiply(Matrix4.diagonal3Values(scale, scale, 1.0));
+            }
 
             return AnimatedContainer(
               duration: Duration(milliseconds: allowMotion ? 190 : 0),
