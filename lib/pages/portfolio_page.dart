@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_portfolio/core/data/portfolio_data.dart';
 import 'package:flutter_portfolio/core/theme/editorial_theme.dart';
 import 'package:flutter_portfolio/core/utils/resume_downloader.dart';
+import 'package:flutter_portfolio/widgets/fluid_text/fluid_text.dart';
 import 'package:flutter_portfolio/widgets/interactive_phone_3d.dart';
 import 'package:flutter_portfolio/widgets/section_header.dart';
 import 'package:flutter_portfolio/widgets/tilt_3d_card.dart';
@@ -315,9 +316,27 @@ class _PortfolioPageState extends State<PortfolioPage> {
         const SizedBox(height: 20),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
-          child: Text(
-            PortfolioData.heroSummary,
-            style: EditorialTheme.body(size: isMobile ? 14.5 : 15.5),
+          child: FluidText(
+            paragraphs: const [PortfolioData.heroSummary],
+            fontFamily: 'Inter, system-ui, sans-serif',
+            fontSize: isMobile ? 14.5 : 15.5,
+            fontWeight: FontWeight.w400,
+            lineHeight: 1.62,
+            textColor: EditorialColors.inkSecondary,
+            highlightColor: EditorialColors.accent,
+            padX: 0,
+            padY: 4,
+            onWheel: (deltaY, _) {
+              if (!_scrollController.hasClients) return;
+              final pos = _scrollController.position;
+              final target = (pos.pixels + deltaY).clamp(
+                pos.minScrollExtent,
+                pos.maxScrollExtent,
+              );
+              if (target != pos.pixels) {
+                _scrollController.jumpTo(target);
+              }
+            },
           ),
         ),
         const SizedBox(height: 30),
