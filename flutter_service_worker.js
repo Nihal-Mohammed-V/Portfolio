@@ -3,8 +3,8 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"index.html": "0ef4c125fa21a0a6b8e194998310f8fb",
-"/": "0ef4c125fa21a0a6b8e194998310f8fb",
+const RESOURCES = {"index.html": "1b112beb37dff982d104850c86d0063c",
+"/": "1b112beb37dff982d104850c86d0063c",
 "manifest.json": "abb03a961d75566a91ea74cc5bb4fd4d",
 "version.json": "c420e205d8eac4ccea99913b4a50bfa7",
 "flutter.js": "76f08d47ff9f5715220992f993002504",
@@ -57,8 +57,9 @@ const RESOURCES = {"index.html": "0ef4c125fa21a0a6b8e194998310f8fb",
 "canvaskit/skwasm.wasm": "f0dfd99007f989368db17c9abeed5a49",
 "canvaskit/canvaskit.wasm": "efeeba7dcc952dae57870d4df3111fad",
 "favicon.png": "5dcef449791fa27946b3d35ad8803796",
-"flutter_bootstrap.js": "ce3b980009ffe9173be58038874f4591",
-"main.dart.js": "0c2250d668c401d500beec6925160154",
+"js/fluid_typography.js": "cb3cfcee16d70b8e7643fb30ce9175fe",
+"flutter_bootstrap.js": "a20e8f05f0f7085b6e1f72124f6bc3dc",
+"main.dart.js": "d29ecf9855cc4f76921ed580b75444ea",
 "Nihal_Mohammed_Flutter_Resume.pdf": "40961c33edecb761249a1154d98ad986"};
 // The application shell files that are downloaded before a service worker can
 // start.
